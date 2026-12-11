@@ -95,6 +95,25 @@ func TestSearchable(t *testing.T) {
 
 }
 
+func TestMediaTypeSelection(t *testing.T) {
+	for _, tc := range []struct {
+		contentType string
+		want        string
+	}{
+		{`Text/HTML; charset=UTF-8`, "[html]"},
+		{`TEXT/PLAIN`, "[text]"},
+		{`APPLICATION/XML`, "[text]"},
+		{`text/plain; name="text/html"`, "[text]"},
+		{`image/png; name="text/plain"`, "[binary]"},
+	} {
+		t.Run(tc.contentType, func(t *testing.T) {
+			if got := New(configFixture(true), tc.contentType).Title(); got != tc.want {
+				t.Errorf("formatter title = %s, want %s", got, tc.want)
+			}
+		})
+	}
+}
+
 func configFixture(jsonEnabled bool) *config.Config {
 	return &config.Config{
 		General: config.GeneralOptions{

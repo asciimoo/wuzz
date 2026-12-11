@@ -19,9 +19,9 @@ func New(appConfig *config.Config, contentType string) ResponseFormatter {
 	ctype, _, err := mime.ParseMediaType(contentType)
 	if err == nil && appConfig.General.FormatJSON && (ctype == config.ContentTypes["json"] || strings.HasSuffix(ctype, "+json")) {
 		return &jsonFormatter{}
-	} else if strings.Contains(contentType, "text/html") {
+	} else if ctype == "text/html" {
 		return &htmlFormatter{}
-	} else if strings.Index(contentType, "text") == -1 && strings.Index(contentType, "application") == -1 {
+	} else if !strings.HasPrefix(ctype, "text/") && !strings.HasPrefix(ctype, "application/") {
 		return &binaryFormatter{}
 	} else {
 		return &TextFormatter{}
